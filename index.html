@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Waste Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            text-align: center;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+        }
+
+        .container {
+            width: 350px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: green;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: darkgreen;
+        }
+
+        .report {
+            background: #eef2f7;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🗑 Smart Waste Management System</h1>
+</header>
+
+<div class="container">
+    <h2>Report Waste Issue</h2>
+
+    <input type="text" id="name" placeholder="Your Name" required>
+    <input type="text" id="location" placeholder="Location" required>
+    <textarea id="description" placeholder="Describe the issue..." required></textarea>
+
+    <button onclick="submitReport()">Submit Complaint</button>
+</div>
+
+<div class="container">
+    <h2>Submitted Complaints</h2>
+    <div id="reportList"></div>
+</div>
+
+<script>
+function submitReport() {
+    let name = document.getElementById("name").value;
+    let location = document.getElementById("location").value;
+    let description = document.getElementById("description").value;
+
+    if(name === "" || location === "" || description === "") {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    let report = {
+        name: name,
+        location: location,
+        description: description,
+        status: "Pending"
+    };
+
+    let reports = JSON.parse(localStorage.getItem("reports")) || [];
+    reports.push(report);
+    localStorage.setItem("reports", JSON.stringify(reports));
+
+    document.getElementById("name").value = "";
+    document.getElementById("location").value = "";
+    document.getElementById("description").value = "";
+
+    loadReports();
+}
+
+function loadReports() {
+    let reports = JSON.parse(localStorage.getItem("reports")) || [];
+    let reportList = document.getElementById("reportList");
+    reportList.innerHTML = "";
+
+    reports.forEach((report, index) => {
+        let div = document.createElement("div");
+        div.className = "report";
+        div.innerHTML = `
+            <p><strong>Name:</strong> ${report.name}</p>
+            <p><strong>Location:</strong> ${report.location}</p>
+            <p><strong>Description:</strong> ${report.description}</p>
+            <p class="status">Status: ${report.status}</p>
+            <button onclick="resolveReport(${index})">Mark as Resolved</button>
+        `;
+        reportList.appendChild(div);
+    });
+}
+
+function resolveReport(index) {
+    let reports = JSON.parse(localStorage.getItem("reports")) || [];
+    reports[index].status = "Resolved";
+    localStorage.setItem("reports", JSON.stringify(reports));
+    loadReports();
+}
+
+window.onload = loadReports;
+</script>
+
+</body>
+</html>
